@@ -50,6 +50,10 @@ My development approach:
 **Understand → Design → Develop → Integrate → Test → Deploy → Improve**
 
 ---
+## 💻 Coding Profile
+
+[![GitHub Streak](https://streak-stats.demolab.com?user=JayeshGujar327&theme=tokyonight&hide_border=true)](https://github.com/JayeshGujar327)
+
 
 ## 🛠️ Technical Skills
 
