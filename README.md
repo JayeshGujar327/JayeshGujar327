@@ -126,6 +126,10 @@ A personal portfolio showcasing my technical skills, projects, development journ
     <img src="https://img.shields.io/badge/EXPLORE%20GITHUB%20PROJECT-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
   </a>
 
+  <a href="https://smartprepai327.netlify.app/">
+    <img src="https://img.shields.io/badge/VIEW%20LIVE%20PROJECT-7C3AED?style=for-the-badge&logo=netlify&logoColor=white" alt="SmartPrep AI">
+  </a>
+
 </div>
 
 An AI-powered academic preparation platform designed to help SPPU students analyze previous-year question papers and prepare more effectively for examinations.
@@ -395,6 +399,7 @@ A productivity application concept focused on project organization, task managem
 | Project | Live Demo |
 |:---|:---|
 | Personal Portfolio | [Visit Website](https://thejayeshport1.netlify.app/) |
+| SmartPrep AI | [Visit Website](https://smartprepai327.netlify.app/) |
 | SmartCare | [Visit Website](https://smartcare327.netlify.app/) |
 | GullyVerse | [Visit Website](https://jayeshgujar327.github.io/gullyverse/) |
 | EIGHTEEN | [Visit Website](https://jayeshgujar327.github.io/EIGHTEEN-the-era-of-kohli/) |
