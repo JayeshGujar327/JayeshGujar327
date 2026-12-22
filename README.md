@@ -50,6 +50,7 @@ My development approach:
 **Understand → Design → Develop → Integrate → Test → Deploy → Improve**
 
 ---
+
 ## 💻 Coding Profile
 
 [![GitHub Streak](https://streak-stats.demolab.com?user=JayeshGujar327&theme=tokyonight&hide_border=true)](https://github.com/JayeshGujar327)
@@ -343,11 +344,11 @@ A productivity application concept focused on project organization, task managem
 
   <br><br>
 
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=jayeshgujar327&theme=react-dark&area=true&hide_border=true" width="100%" alt="GitHub Activity Graph">
+  <img src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=jayeshgujar327&theme=react-dark&area=true&hide_border=true" width="100%" alt="GitHub Activity Graph">
 
   <br><br>
 
-  <img src="https://github-profile-trophy.vercel.app/?username=jayeshgujar327&theme=algolia&no-frame=true&no-bg=true&margin-w=6&row=1" width="100%" alt="GitHub Trophies">
+  <img src="https://gitshine.com/trophy?username=jayeshgujar327&theme=algolia&no-frame=true&no-bg=true&margin-w=6&row=1" width="100%" alt="GitHub Trophies">
 
 </div>
 
