@@ -307,10 +307,10 @@ def main():
         try:
             coll=calendar()
         except Exception as e:
-            print(f"::warning::Contribution calendar unavailable ({type(e).__name__}); keeping prior charts.")
+            print(f"::warning::Contribution calendar unavailable ({type(e).__name__}); keeping prior contribution charts; overview will show unavailable contribution metrics.")
             coll=None
         # If this is the first refresh, at least show real REST statistics.
-        if coll or "Run Refresh Developer Profile" in (ASSETS/"dashboard.svg").read_text(encoding="utf-8"):
+        if True:
             attempt("GitHub dashboard",lambda: dashboard(user,repos,coll))
     except Exception as e:
         print(f"::warning::GitHub repository data unavailable ({type(e).__name__}); keeping last successful cards.")
