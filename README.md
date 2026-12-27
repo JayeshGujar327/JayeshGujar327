@@ -92,6 +92,7 @@ flowchart LR
 
 <p align="center">
   <img src="assets/profile/dashboard.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
+  <img src="assets/profile/streaks.svg" width="100%" alt="GitHub streaks and daily contribution counts">
   <img src="assets/profile/activity.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
 </p>
 
