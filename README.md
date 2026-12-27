@@ -6,11 +6,18 @@
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/jayesh-gujar-943626315/)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github)](https://github.com/JayeshGujar327)
 [![LeetCode](https://img.shields.io/badge/LeetCode-Practice-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/Jayesh327/)
+
 <!-- START:RESUME -->
 [![Resume](https://img.shields.io/badge/Resume-Download-13B8A6?style=for-the-badge&logo=readthedocs&logoColor=white)](assets/resume.pdf)
 <!-- END:RESUME -->
 
 <img src="https://komarev.com/ghpvc/?username=JayeshGujar327&label=Profile%20views&color=7C3AED&style=flat-square" alt="Profile view counter">
+
+<br><br>
+
+<!-- Original Animated Developer Banner -->
+
+<img src="https://github.com/HarshitWaldia/visual-artifacts/blob/main/GIFs/GitHub-Banner.gif?raw=true" width="100%" alt="Animated pixel-art developer world">
 
 </div>
 
@@ -34,6 +41,21 @@ I'm Jayesh, a Computer Science student passionate about Java full-stack developm
 <p align="center">
   <img src="assets/profile/stack.svg" width="100%" alt="Illustrated technology stack: Java, Spring Boot, React, TypeScript, MongoDB, MySQL, Node.js, Git, Docker, Postman">
 </p>
+
+<details>
+<summary><b>🎨 Explore more technologies</b></summary>
+
+<br>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,c,cpp,html,css,vite,bootstrap,tailwind&perline=8" alt="Programming and frontend technologies">
+</p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=express,maven,firebase,github,vscode,npm,netlify&perline=7" alt="Backend technologies and developer tools">
+</p>
+
+</details>
 
 ## 🚀 Featured Projects
 
@@ -73,8 +95,6 @@ flowchart LR
   <img src="assets/profile/activity.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
 </p>
 
-[![GitHub Streak](https://streak-stats.demolab.com?user=JayeshGujar327&theme=tokyonight&hide_border=true)](https://github.com/JayeshGujar327)
-
 ## 🎮 Contribution Playground
 
 <p align="center">
@@ -108,6 +128,14 @@ flowchart LR
 <!-- END:PROJECTS -->
 
 ## 💻 Coding Profile
+
+<div align="center">
+
+<a href="https://leetcode.com/u/Jayesh327/">
+  <img src="https://leetcard.jacoblin.cool/Jayesh327?theme=dark&font=Roboto&ext=heatmap" width="100%" alt="Jayesh Gujar's LeetCode statistics and activity heatmap">
+</a>
+
+</div>
 
 [**LeetCode — Jayesh327**](https://leetcode.com/u/Jayesh327/)
 
