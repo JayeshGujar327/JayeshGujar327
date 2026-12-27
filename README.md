@@ -7,7 +7,7 @@
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github)](https://github.com/JayeshGujar327)
 [![LeetCode](https://img.shields.io/badge/LeetCode-Practice-FFA116?style=for-the-badge&logo=leetcode&logoColor=white)](https://leetcode.com/u/Jayesh327/)
 <!-- START:RESUME -->
-[![Resume](https://img.shields.io/badge/Resume-View%20Portfolio-13B8A6?style=for-the-badge&logo=readthedocs&logoColor=white)](https://thejayeshport1.netlify.app/)
+[![Resume](https://img.shields.io/badge/Resume-Download-13B8A6?style=for-the-badge&logo=readthedocs&logoColor=white)](assets/resume.pdf)
 <!-- END:RESUME -->
 
 <img src="https://komarev.com/ghpvc/?username=JayeshGujar327&label=Profile%20views&color=7C3AED&style=flat-square" alt="Profile view counter">
