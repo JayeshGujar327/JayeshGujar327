@@ -114,17 +114,17 @@ flowchart LR
 ### 🔥 Latest public GitHub activity
 
 <!-- START:ACTIVITY -->
+- 2026-12-27 · New commit in [**JayeshGujar327/full-stack-development-practice**](https://github.com/JayeshGujar327/full-stack-development-practice) · [Day 01: 32 exercises](https://github.com/JayeshGujar327/full-stack-development-practice/commit/6606b2c84e48e550a7a2388d590fcb107a7a9d55)
 - 2026-12-26 · Pushed commits to [**JayeshGujar327/Java-from-Scratch**](https://github.com/JayeshGujar327/Java-from-Scratch)
 - 2026-12-23 · Created a ref in [**JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard**](https://github.com/JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard)
-- 2026-12-23 · Pushed commits to [**JayeshGujar327/Arrowstack-Task-1-JWT-Authentication**](https://github.com/JayeshGujar327/Arrowstack-Task-1-JWT-Authentication)
 <!-- END:ACTIVITY -->
 
 ### 📂 Recently updated repositories
 
 <!-- START:PROJECTS -->
+- [**full-stack-development-practice**](https://github.com/JayeshGujar327/full-stack-development-practice) · updated 2026-12-27
 - [**Java-from-Scratch**](https://github.com/JayeshGujar327/Java-from-Scratch) · Java · updated 2026-12-26
 - [**smartprep-ai**](https://github.com/JayeshGujar327/smartprep-ai) · JavaScript · updated 2026-12-24
-- [**Arrowstack-Task-3-Ecommerce-Dashboard**](https://github.com/JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard) · Java · updated 2026-12-23
 <!-- END:PROJECTS -->
 
 
