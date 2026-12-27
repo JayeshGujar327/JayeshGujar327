@@ -87,7 +87,8 @@ flowchart LR
 ### ⏱️ Weekly coding time
 
 <!-- START:WAKA -->
-Connect the WakaTime VS Code extension and configure the repository secret `WAKATIME_TOKEN` to publish weekly coding totals. [WakaTime](https://wakatime.com/)
+**Last 7 days:** 0 secs · daily average 0 secs
+
 <!-- END:WAKA -->
 
 ### 🔥 Latest public GitHub activity
