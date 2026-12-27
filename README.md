@@ -127,17 +127,6 @@ flowchart LR
 - [**Arrowstack-Task-3-Ecommerce-Dashboard**](https://github.com/JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard) · Java · updated 2026-12-23
 <!-- END:PROJECTS -->
 
-## 💻 Coding Profile
-
-<div align="center">
-
-<a href="https://leetcode.com/u/Jayesh327/">
-  <img src="https://leetcard.jacoblin.cool/Jayesh327?theme=dark&font=Roboto&ext=heatmap" width="100%" alt="Jayesh Gujar's LeetCode statistics and activity heatmap">
-</a>
-
-</div>
-
-[**LeetCode — Jayesh327**](https://leetcode.com/u/Jayesh327/)
 
 <!-- START:LEETCODE -->
 **Recent accepted submissions (public):**
