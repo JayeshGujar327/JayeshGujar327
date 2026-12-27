@@ -87,19 +87,23 @@ flowchart LR
 ### ⏱️ Weekly coding time
 
 <!-- START:WAKA -->
-Coding time appears after connecting WakaTime and recording coding activity. [WakaTime](https://wakatime.com/)
+Connect the WakaTime VS Code extension and configure the repository secret `WAKATIME_TOKEN` to publish weekly coding totals. [WakaTime](https://wakatime.com/)
 <!-- END:WAKA -->
 
 ### 🔥 Latest public GitHub activity
 
 <!-- START:ACTIVITY -->
-Waiting for the first automatic refresh. [View GitHub activity](https://github.com/JayeshGujar327)
+- 2026-12-26 · Pushed commits to [**JayeshGujar327/Java-from-Scratch**](https://github.com/JayeshGujar327/Java-from-Scratch)
+- 2026-12-23 · Created a ref in [**JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard**](https://github.com/JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard)
+- 2026-12-23 · Pushed commits to [**JayeshGujar327/Arrowstack-Task-1-JWT-Authentication**](https://github.com/JayeshGujar327/Arrowstack-Task-1-JWT-Authentication)
 <!-- END:ACTIVITY -->
 
 ### 📂 Recently updated repositories
 
 <!-- START:PROJECTS -->
-Waiting for the first automatic refresh. [Explore repositories](https://github.com/JayeshGujar327?tab=repositories)
+- [**Java-from-Scratch**](https://github.com/JayeshGujar327/Java-from-Scratch) · Java · updated 2026-12-26
+- [**smartprep-ai**](https://github.com/JayeshGujar327/smartprep-ai) · JavaScript · updated 2026-12-24
+- [**Arrowstack-Task-3-Ecommerce-Dashboard**](https://github.com/JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard) · Java · updated 2026-12-23
 <!-- END:PROJECTS -->
 
 ## 💻 Coding Profile
@@ -107,7 +111,11 @@ Waiting for the first automatic refresh. [Explore repositories](https://github.c
 [**LeetCode — Jayesh327**](https://leetcode.com/u/Jayesh327/)
 
 <!-- START:LEETCODE -->
-Recent publicly visible accepted submissions will appear when LeetCode returns data. [Visit profile](https://leetcode.com/u/Jayesh327/)
+**Recent accepted submissions (public):**
+
+- [Perfect Rectangle](https://leetcode.com/problems/perfect-rectangle/) — 2026-12-22
+- [Reverse String](https://leetcode.com/problems/reverse-string/) — 2026-12-22
+- [Search Insert Position](https://leetcode.com/problems/search-insert-position/) — 2026-03-25
 <!-- END:LEETCODE -->
 
 ## 🎓 Certifications & Development Journey
