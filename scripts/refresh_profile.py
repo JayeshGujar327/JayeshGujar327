@@ -142,6 +142,22 @@ def streaks(days):
         current+=1
     return current,longest
 
+def streak_card(days):
+    current,longest=streaks(days)
+    recent=days[-30:]
+    b=tx(25,39,"GitHub streaks",24,INK,750)
+    b+=tx(935,39,"GITHUB CONTRIBUTIONS",12,"#5EEAD4",700,"end")
+    for i,(label,value) in enumerate([("CURRENT STREAK",current),("LONGEST STREAK",longest),("ACTIVE DAYS / 30",sum(d["contributionCount"]>0 for d in recent))]):
+        x=24+i*307
+        b+=rect(x,55,298,83)+tx(x+14,79,label,12,MUTED,600)+tx(x+14,117,str(value)+" days",27,ACCENTS[i],750)
+    b+=tx(25,165,"Daily contributions · last 30 days",17,INK,700)
+    for i,d in enumerate(recent):
+        x=25+(i%15)*61; y=180+(i//15)*62
+        n=d["contributionCount"]
+        b+=rect(x,y,55,53,"#214B49" if n else PANEL,7)+tx(x+27,y+19,d["date"][5:],10,MUTED,500,"middle")+tx(x+27,y+40,n,17,"#5EEAD4" if n else MUTED,700,"middle")
+    b+=tx(25,319,"Counts include eligible commits and other GitHub contributions, not commits alone.",12,MUTED)
+    save_svg("streaks.svg",960,335,"GitHub streaks and daily contributions",b)
+
 def dashboard(user,repos,coll):
     owned = [r for r in repos if not r.get("fork")]
     languages = collections.Counter(r["language"] for r in owned if r.get("language"))
@@ -176,6 +192,7 @@ def dashboard(user,repos,coll):
     b+=tx(935,413,"GitHub API · contribution metrics cover the returned one-year calendar",11,MUTED,400,"end")
     save_svg("dashboard.svg",960,428,"Public GitHub statistics and activity milestones",b)
     if not coll: return
+    streak_card(days)
     # Last 30 days line chart
     d=days[-30:]
     vals=[a["contributionCount"] for a in d]
