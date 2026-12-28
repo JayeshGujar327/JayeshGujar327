@@ -90,6 +90,10 @@ flowchart LR
 
 ## 📊 GitHub Developer Dashboard
 
+<!-- START:REFRESH_STATUS -->
+Refresh status will appear after the first successful run of the upgraded workflow. [Workflow history](https://github.com/JayeshGujar327/JayeshGujar327/actions/workflows/profile-refresh.yml)
+<!-- END:REFRESH_STATUS -->
+
 <p align="center">
   <img src="assets/profile/dashboard.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
   <img src="assets/profile/streaks.svg" width="100%" alt="GitHub streaks and daily contribution counts">

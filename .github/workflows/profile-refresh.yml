@@ -3,7 +3,9 @@ name: Refresh Developer Profile
 on:
   workflow_dispatch:
   schedule:
+    # UTC; 08:47 IST includes the daily Pac-Man refresh.
     - cron: '17 3 * * *'
+    - cron: '17 0,6,9,12,15,18,21 * * *'
   push:
     branches: [main]
     paths:
@@ -14,62 +16,103 @@ concurrency:
   group: profile-refresh
   cancel-in-progress: false
 
-jobs:
-  arcade:
-    name: Generate Pac-Man animation
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    permissions:
-      contents: read
-    steps:
-      - name: Generate contribution SVG
-        uses: abozanona/pacman-contribution-graph@main
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          games: pacman
-      - name: Save generated animation
-        uses: actions/upload-artifact@v4
-        with:
-          name: contribution-arcade
-          path: dist/pacman-contribution-graph-dark.svg
-          if-no-files-found: error
-          retention-days: 1
+permissions:
+  contents: read
 
+jobs:
   refresh:
     name: Update developer dashboard
-    needs: arcade
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - name: Download Pac-Man if generated
-        if: needs.arcade.result == 'success'
-        uses: actions/download-artifact@v4
-        with:
-          name: contribution-arcade
-          path: .arcade-output
-        continue-on-error: true
+          fetch-depth: 0
       - name: Generate profile dashboard
+        id: generate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }}
           PROFILE_USER: ${{ github.repository_owner }}
           LEETCODE_USER: Jayesh327
         run: python3 scripts/refresh_profile.py
-      - name: Commit generated profile assets
+      - name: Commit dashboard and refresh status
+        if: ${{ !cancelled() && steps.generate.outcome != 'skipped' }}
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets/profile/
+          git add -- README.md assets/profile ':!assets/profile/pacman.svg' ':!assets/profile/pacman-refresh.json'
           if git diff --cached --quiet; then
             echo "No profile changes."
-          else
-            git commit -m "chore: refresh profile dashboard"
-            git pull --rebase origin "${{ github.event.repository.default_branch }}"
-            git push origin "HEAD:${{ github.event.repository.default_branch }}"
+            exit 0
           fi
+          git commit -m "chore: refresh profile dashboard"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            if git push origin "HEAD:$DEFAULT_BRANCH"; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1
+
+  arcade:
+    name: Generate Pac-Man animation
+    if: ${{ github.event_name != 'schedule' || github.event.schedule == '17 3 * * *' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Generate contribution SVG
+        uses: abozanona/pacman-contribution-graph@bc7765a57df09cd9ad4fafa082319d91fbc6bd68
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          games: pacman
+      - name: Save generated animation
+        uses: actions/upload-artifact@v6
+        with:
+          name: contribution-arcade
+          path: dist/pacman-contribution-graph-dark.svg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-arcade:
+    name: Publish Pac-Man independently
+    needs: arcade
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          name: contribution-arcade
+          path: .arcade-output
+      - name: Validate and copy animation
+        run: python3 scripts/refresh_profile.py --arcade-only
+      - name: Commit animation
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/profile/pacman.svg assets/profile/pacman-refresh.json
+          if git diff --cached --quiet; then
+            echo "No animation changes."
+            exit 0
+          fi
+          git commit -m "chore: refresh contribution animation"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            if git push origin "HEAD:$DEFAULT_BRANCH"; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1

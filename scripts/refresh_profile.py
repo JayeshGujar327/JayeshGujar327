@@ -8,6 +8,8 @@ import math
 import os
 import re
 import shutil
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -20,6 +22,38 @@ USER = os.getenv("PROFILE_USER", "JayeshGujar327")
 LEET = os.getenv("LEETCODE_USER", "Jayesh327")
 GH = os.getenv("GH_TOKEN", "")
 WAKA = os.getenv("WAKATIME_TOKEN", "")
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30), "IST")
+STATUS_PATH = ASSETS / "refresh-status.json"
+ARCADE_STATUS_PATH = ASSETS / "pacman-refresh.json"
+STATUS = {}
+DYNAMIC_CARDS = {"dashboard.svg", "streaks.svg", "activity.svg", "contribution-3d.svg"}
+
+def now_ist():
+    return dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
+
+def local_date(value):
+    return dt.datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(IST).date()
+
+def write_json(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+def load_status():
+    try:
+        value = json.loads(STATUS_PATH.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (FileNotFoundError, ValueError, OSError):
+        return {}
+
+def record(label, state):
+    old = STATUS.get(label, {})
+    STATUS[label] = {
+        "state": state,
+        "last_attempt": now_ist(),
+        "last_success": now_ist() if state == "Fetched" else old.get("last_success"),
+    }
+
 INK = "#E8EFFF"
 MUTED = "#99A9C7"
 PANEL = "#111B2D"
@@ -41,7 +75,10 @@ def document(w, h, title, body):
 <title>{esc(title)}</title><defs><linearGradient id="bg"><stop stop-color="#0B1220"/><stop offset="1" stop-color="#1A2040"/></linearGradient><linearGradient id="accent"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs>
 <rect width="{w}" height="{h}" rx="18" fill="url(#bg)"/><rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="18" fill="none" stroke="{LINE}"/>{body}</svg>'''
 
-def save_svg(name, w, h, title, body):
+def save_svg(name, w, h, title, body, stamp=None):
+    if stamp and name in DYNAMIC_CARDS:
+        body += tx(25, h + 12, stamp, 11, MUTED)
+        h += 26
     out = document(w, h, title, body)
     ET.fromstring(out)
     (ASSETS / name).write_text(out + "\n", encoding="utf-8")
@@ -102,8 +139,37 @@ def request(url, token="", payload=None, extra=None):
     if payload is not None:
         data = json.dumps(payload).encode()
         headers["Content-Type"] = "application/json"
-    with urllib.request.urlopen(urllib.request.Request(url,data=data,headers=headers),timeout=25) as response:
-        return json.load(response)
+    for attempt_no in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url,data=data,headers=headers),timeout=25) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            retryable = exc.code in (408, 429, 500, 502, 503, 504) or (
+                exc.code == 403 and (exc.headers.get("Retry-After") or exc.headers.get("X-RateLimit-Remaining") == "0"))
+            if not retryable or attempt_no == 2:
+                raise
+            # Do not retry early if the provider specifies a long reset window.
+            retry_after = exc.headers.get("Retry-After", "")
+            reset_at = exc.headers.get("X-RateLimit-Reset", "")
+            if retry_after.isdigit():
+                delay = max(2 ** (attempt_no + 1), int(retry_after))
+            elif retry_after:
+                from email.utils import parsedate_to_datetime
+                try:
+                    delay = max(2 ** (attempt_no + 1), parsedate_to_datetime(retry_after).timestamp() - time.time())
+                except (ValueError, TypeError, OverflowError):
+                    raise
+            elif reset_at.isdigit() and exc.headers.get("X-RateLimit-Remaining") == "0":
+                delay = max(2 ** (attempt_no + 1), int(reset_at) - time.time())
+            else:
+                delay = 2 ** (attempt_no + 1)
+            if delay > 30:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError):
+            if attempt_no == 2:
+                raise
+            delay = 2 ** (attempt_no + 1)
+        time.sleep(delay)
 
 def github(endpoint):
     return request("https://api.github.com" + endpoint, GH, extra={"Accept":"application/vnd.github+json"})
@@ -127,20 +193,44 @@ def calendar():
     result = request("https://api.github.com/graphql", GH, {"query":query,"variables":{"login":USER}})
     if result.get("errors"):
         raise ValueError("GitHub contribution query returned errors")
-    return result["data"]["user"]["contributionsCollection"]
+    coll = result["data"]["user"]["contributionsCollection"]
+    calendar_data = coll["contributionCalendar"]
+    today = dt.datetime.now(dt.timezone.utc).date()
+    days = sorted((d for w in calendar_data["weeks"] for d in w["contributionDays"]), key=lambda d: d["date"])
+    if not days or dt.date.fromisoformat(days[-1]["date"]) < today - dt.timedelta(days=1):
+        raise ValueError("Contribution calendar does not cover the current UTC data window")
+    # Never invent a contribution for a date not returned by GitHub.
+    seen = set()
+    for d in days:
+        day = dt.date.fromisoformat(d["date"])
+        if day in seen or not isinstance(d["contributionCount"], int) or d["contributionCount"] < 0:
+            raise ValueError("Invalid contribution calendar")
+        seen.add(day)
+    calendar_data["weeks"] = [
+        {"contributionDays": [d for d in w["contributionDays"] if dt.date.fromisoformat(d["date"]) <= today]}
+        for w in calendar_data["weeks"]
+    ]
+    return coll
 
 def streaks(days):
-    counts = [d["contributionCount"] for d in days]
+    ordered = sorted(days, key=lambda d: d["date"])
+    today = dt.datetime.now(dt.timezone.utc).date()
     longest = run = 0
-    for n in counts:
-        run = run+1 if n else 0
-        longest = max(longest,run)
-    current=0
-    for n in reversed(counts[:-1] if counts and counts[-1]==0 else counts):
-        if not n:
-            break
-        current+=1
-    return current,longest
+    previous = None
+    for day in ordered:
+        date = dt.date.fromisoformat(day["date"])
+        if date > today:
+            continue
+        run = (run + 1 if previous == date - dt.timedelta(days=1) else 1) if day["contributionCount"] else 0
+        longest = max(longest, run)
+        previous = date
+    counts = {dt.date.fromisoformat(d["date"]): d["contributionCount"] for d in ordered}
+    date = today if counts.get(today, 0) else today - dt.timedelta(days=1)
+    current = 0
+    while counts.get(date, 0):
+        current += 1
+        date -= dt.timedelta(days=1)
+    return current, longest
 
 def streak_card(days):
     current,longest=streaks(days)
@@ -156,7 +246,7 @@ def streak_card(days):
         n=d["contributionCount"]
         b+=rect(x,y,55,53,"#214B49" if n else PANEL,7)+tx(x+27,y+19,d["date"][5:],10,MUTED,500,"middle")+tx(x+27,y+40,n,17,"#5EEAD4" if n else MUTED,700,"middle")
     b+=tx(25,319,"Counts include eligible commits and other GitHub contributions, not commits alone.",12,MUTED)
-    save_svg("streaks.svg",960,335,"GitHub streaks and daily contributions",b)
+    save_svg("streaks.svg",960,335,"GitHub streaks and daily contributions",b, "Retrieved " + now_ist())
 
 def dashboard(user,repos,coll):
     owned = [r for r in repos if not r.get("fork")]
@@ -190,7 +280,7 @@ def dashboard(user,repos,coll):
         y=225+i*43
         b+=tx(613,y,label,14,MUTED)+tx(915,y,fmt(value),18,ACCENTS[i],750,"end")
     b+=tx(935,413,"GitHub API · contribution metrics cover the returned one-year calendar",11,MUTED,400,"end")
-    save_svg("dashboard.svg",960,428,"Public GitHub statistics and activity milestones",b)
+    save_svg("dashboard.svg",960,428,"Public GitHub statistics and activity milestones",b, "Retrieved " + now_ist() + (" · contribution API unavailable" if not coll else ""))
     if not coll: return
     streak_card(days)
     # Last 30 days line chart
@@ -211,7 +301,7 @@ def dashboard(user,repos,coll):
             b+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.5" fill="#A5B4FC"/>'
         for i in sorted(set([0,len(d)//3,2*len(d)//3,len(d)-1])):
             b+=tx(pts[i][0],208,d[i]["date"][5:],11,MUTED,400,"middle")
-    save_svg("activity.svg",960,230,"Last 30 days of GitHub contributions",b)
+    save_svg("activity.svg",960,230,"Last 30 days of GitHub contributions",b, "Retrieved " + now_ist())
     # Isometric blocks, one per calendar day, proportional height
     maximum=max((a["contributionCount"] for a in days),default=1) or 1
     b=tx(25,36,"3D contribution calendar",23,INK,750)+tx(936,36,f"{total:,} contributions",15,"#5EEAD4",700,"end")
@@ -232,7 +322,7 @@ def dashboard(user,repos,coll):
     b+=tx(782,229,"Less",11,MUTED)
     for i,c in enumerate(palette): b+=rect(815+i*16,218,12,12,c,2,"none")
     b+=tx(930,229,"More",11,MUTED,400,"end")
-    save_svg("contribution-3d.svg",960,250,"Isometric GitHub contribution calendar",b)
+    save_svg("contribution-3d.svg",960,250,"Isometric GitHub contribution calendar",b, "Retrieved " + now_ist())
 
 def md(s):
     s=str(s).replace("\n"," ").replace("\r"," ")
@@ -253,7 +343,7 @@ def update_projects(repos):
             continue
         name=md(r["name"])
         url="https://github.com/"+urllib.parse.quote(r["full_name"],safe="/")
-        rows.append(f"- [**{name}**]({url}) · {md(r.get('language') or 'Other')} · updated {r['pushed_at'][:10]}")
+        rows.append(f"- [**{name}**]({url}) · {md(r.get('language') or 'Other')} · updated {local_date(r['pushed_at'])}")
         if len(rows)>=3: break
     replace_section("PROJECTS","\n".join(rows) if rows else "No eligible public repositories yet.")
 
@@ -265,7 +355,7 @@ def update_activity():
         if e["type"] not in labels: continue
         repo=e["repo"]["name"]
         if repo.casefold()==f"{USER}/{USER}".casefold(): continue
-        line=f"- {e['created_at'][:10]} · {labels[e['type']]} [**{md(repo)}**](https://github.com/{urllib.parse.quote(repo,safe='/')})"
+        line=f"- {local_date(e['created_at'])} · {labels[e['type']]} [**{md(repo)}**](https://github.com/{urllib.parse.quote(repo,safe='/')})"
         if line not in lines: lines.append(line)
         if len(lines)>=3: break
     replace_section("ACTIVITY","\n".join(lines) if lines else "No recent matching public events in the GitHub events feed.")
@@ -277,7 +367,7 @@ def update_leetcode():
     rows=r["data"]["recentAcSubmissionList"]
     lines=[]
     for item in rows:
-        date=dt.datetime.fromtimestamp(int(item["timestamp"]),dt.timezone.utc).date()
+        date=dt.datetime.fromtimestamp(int(item["timestamp"]),IST).date()
         url="https://leetcode.com/problems/"+urllib.parse.quote(item["titleSlug"],safe="")+"/"
         lines.append(f"- [{md(item['title'])}]({url}) — {date}")
     replace_section("LEETCODE","**Recent accepted submissions (public):**\n\n"+"\n".join(lines) if lines else "No recent public accepted submissions found.")
@@ -285,6 +375,7 @@ def update_leetcode():
 def update_waka():
     if not WAKA:
         replace_section("WAKA","Connect the WakaTime VS Code extension and configure the repository secret `WAKATIME_TOKEN` to publish weekly coding totals. [WakaTime](https://wakatime.com/)")
+        record("WakaTime", "Not configured")
         return
     data=request("https://api.wakatime.com/api/v1/users/current/stats/last_7_days",WAKA)["data"]
     if data.get("is_up_to_date") is False: raise ValueError("WakaTime statistics are not up to date")
@@ -295,50 +386,94 @@ def update_waka():
         rows.append(f"- {md(lang['name'])}: `{'█'*filled}{'░'*(10-filled)}` {p:.1f}% · {md(lang.get('text',''))}")
     replace_section("WAKA","\n".join(rows))
 
-def attempt(label,fn):
-    try: fn(); print(f"{label}: OK")
-    except Exception as e:
-        # Do not include request URLs or credentials in logs.
-        print(f"::warning::{label} unavailable ({type(e).__name__}); retaining existing content.")
+def attempt(label, fn):
+    try:
+        result = fn()
+        if label != "WakaTime" or WAKA:
+            record(label, "Fetched")
+        print(f"{label}: OK" if label != "WakaTime" or WAKA else "WakaTime: not configured")
+        return True, result
+    except Exception as exc:
+        record(label, "Unavailable")
+        # Never log request URLs, response bodies, or credentials.
+        print(f"::warning::{label} unavailable ({type(exc).__name__}); see refresh status.")
+        return False, None
+
+def status_report():
+    labels = ["GitHub repository data", "Recent projects", "Contribution calendar",
+              "GitHub dashboard", "GitHub activity", "LeetCode public submissions", "WakaTime"]
+    rows = ["| Source | Latest attempt | Last successful retrieval (IST) |",
+            "| :--- | :--- | :--- |"]
+    for label in labels:
+        entry = STATUS.get(label, {})
+        rows.append(f"| {label} | {entry.get('state', 'Not checked')} | {entry.get('last_success') or 'Not recorded'} |")
+    return "\n".join(rows)
+
+def update_refresh_status():
+    rows = status_report()
+    body = (
+        f"**Refresh attempted:** {now_ist()} · scheduled every 3 hours. "
+        "Fetched means the source responded successfully; its underlying data may still lag. "
+        "Unavailable means results may be retained from an earlier run.\n\n"
+        + rows
+        + "\n\n[Pac-Man refresh record](assets/profile/pacman-refresh.json) · "
+        "[Workflow history](https://github.com/" + USER + "/" + USER + "/actions/workflows/profile-refresh.yml)"
+    )
+    replace_section("REFRESH_STATUS", body)
+    write_json(STATUS_PATH, STATUS)
+    summary = os.getenv("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as stream:
+            stream.write("## Profile refresh\n\n" + body + "\n")
+
+def publish_arcade():
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    source = ROOT / ".arcade-output/pacman-contribution-graph-dark.svg"
+    root = ET.parse(source).getroot()
+    if root.tag.split("}")[-1] != "svg":
+        raise ValueError("Expected SVG image")
+    # Keep the animation intact; its own refresh timestamp is independent.
+    shutil.copyfile(source, ASSETS / "pacman.svg")
+    write_json(ARCADE_STATUS_PATH, {"last_success": now_ist(), "state": "Generated"})
+    print("Pac-Man: OK")
 
 def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--initialize",action="store_true",help="Create local static art and honest initial states without network calls")
-    args=parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--initialize", action="store_true", help="Create local static art and honest initial states without network calls")
+    parser.add_argument("--arcade-only", action="store_true", help="Publish the validated animation independently")
+    args = parser.parse_args()
+    if args.arcade_only:
+        publish_arcade()
+        return 0
     static_assets()
-    if args.initialize: return
-    global readme_text
-    readme_text=README.read_text(encoding="utf-8")
-    source=ROOT/".arcade-output/pacman-contribution-graph-dark.svg"
-    if source.exists():
-        def copy_arcade():
-            root=ET.parse(source).getroot()
-            if not root.tag.endswith("svg"): raise ValueError("Expected SVG image")
-            shutil.copyfile(source,ASSETS/"pacman.svg")
-        attempt("Pac-Man",copy_arcade)
-    else: print("::warning::Pac-Man artifact unavailable; keeping previous image.")
-    try:
-        user=github("/users/"+urllib.parse.quote(USER,safe=""))
-        repos=all_repos()
-        attempt("Recent projects",lambda: update_projects(repos))
-        try:
-            coll=calendar()
-        except Exception as e:
-            print(f"::warning::Contribution calendar unavailable ({type(e).__name__}); keeping prior contribution charts; overview will show unavailable contribution metrics.")
-            coll=None
-        # If this is the first refresh, at least show real REST statistics.
-        if True:
-            attempt("GitHub dashboard",lambda: dashboard(user,repos,coll))
-    except Exception as e:
-        print(f"::warning::GitHub repository data unavailable ({type(e).__name__}); keeping last successful cards.")
-    attempt("GitHub activity",update_activity)
-    attempt("LeetCode public submissions",update_leetcode)
-    attempt("WakaTime",update_waka)
+    if args.initialize:
+        return 0
+    global readme_text, STATUS
+    STATUS = load_status()
+    readme_text = README.read_text(encoding="utf-8")
+    ok_repos, repo_data = attempt("GitHub repository data", lambda: (
+        github("/users/" + urllib.parse.quote(USER, safe="")), all_repos()))
+    ok_calendar, coll = attempt("Contribution calendar", calendar)
+    ok_dashboard = False
+    if ok_repos:
+        user, repos = repo_data
+        attempt("Recent projects", lambda: update_projects(repos))
+        ok_dashboard, _ = attempt("GitHub dashboard", lambda: dashboard(user, repos, coll))
+    else:
+        record("Recent projects", "Unavailable")
+        record("GitHub dashboard", "Unavailable")
+    # The other APIs remain independent of GitHub dashboard generation.
+    attempt("GitHub activity", update_activity)
+    attempt("LeetCode public submissions", update_leetcode)
+    attempt("WakaTime", update_waka)
     if (ROOT/"assets/resume.pdf").is_file():
         replace_section("RESUME", "[![Resume](https://img.shields.io/badge/Resume-Download-13B8A6?style=for-the-badge&logo=readthedocs&logoColor=white)](assets/resume.pdf)")
     else:
         replace_section("RESUME", "[![Resume](https://img.shields.io/badge/Resume-View%20Portfolio-13B8A6?style=for-the-badge&logo=readthedocs&logoColor=white)](https://thejayeshport1.netlify.app/)")
-    README.write_text(readme_text,encoding="utf-8")
+    update_refresh_status()
+    README.write_text(readme_text, encoding="utf-8")
+    # Persist partial results, but make failures of the core dashboard visible to Actions.
+    return 0 if ok_repos and ok_calendar and ok_dashboard else 1
 
 if __name__=="__main__":
-    main()
+    raise SystemExit(main())
