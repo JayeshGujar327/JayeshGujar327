@@ -116,7 +116,7 @@ flowchart LR
 
 <p align="center">
   <img src="assets/profile/live/contribution-3d-20261228T052253Z-a341f225c7d2eb3f.svg" width="100%" alt="3D GitHub contribution calendar">
-  <img src="assets/profile/live/pacman-20261228T050421Z-62c6a5b3ce7c8255.svg" width="100%" alt="Contribution Pac-Man animation">
+  <img src="assets/profile/live/pacman-20261228T052325Z-8feb8018858bc201.svg" width="100%" alt="Contribution Pac-Man animation">
 </p>
 
 ## ⚡ Live Developer Activity
