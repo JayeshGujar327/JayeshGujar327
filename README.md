@@ -91,7 +91,19 @@ flowchart LR
 ## 📊 GitHub Developer Dashboard
 
 <!-- START:REFRESH_STATUS -->
-Refresh status will appear after the first successful run of the upgraded workflow. [Workflow history](https://github.com/JayeshGujar327/JayeshGujar327/actions/workflows/profile-refresh.yml)
+**Refresh attempted:** 2026-12-28 10:27 IST · scheduled every 3 hours. Fetched means the source responded successfully; its underlying data may still lag. Unavailable means results may be retained from an earlier run.
+
+| Source | Latest attempt | Last successful retrieval (IST) |
+| :--- | :--- | :--- |
+| GitHub repository data | Fetched | 2026-12-28 10:27 IST |
+| Recent projects | Fetched | 2026-12-28 10:27 IST |
+| Contribution calendar | Fetched | 2026-12-28 10:27 IST |
+| GitHub dashboard | Fetched | 2026-12-28 10:27 IST |
+| GitHub activity | Fetched | 2026-12-28 10:27 IST |
+| LeetCode public submissions | Fetched | 2026-12-28 10:27 IST |
+| WakaTime | Fetched | 2026-12-28 10:27 IST |
+
+[Pac-Man refresh record](assets/profile/pacman-refresh.json) · [Workflow history](https://github.com/JayeshGujar327/JayeshGujar327/actions/workflows/profile-refresh.yml)
 <!-- END:REFRESH_STATUS -->
 
 <p align="center">
@@ -120,16 +132,16 @@ Refresh status will appear after the first successful run of the upgraded workfl
 
 <!-- START:ACTIVITY -->
 - 2026-12-26 · Pushed commits to [**JayeshGujar327/Java-from-Scratch**](https://github.com/JayeshGujar327/Java-from-Scratch)
+- 2026-12-27 · Pushed commits to [**JayeshGujar327/Leetcode\_DSA**](https://github.com/JayeshGujar327/Leetcode_DSA)
 - 2026-12-23 · Created a ref in [**JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard**](https://github.com/JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard)
-- 2026-12-23 · Pushed commits to [**JayeshGujar327/Arrowstack-Task-1-JWT-Authentication**](https://github.com/JayeshGujar327/Arrowstack-Task-1-JWT-Authentication)
 <!-- END:ACTIVITY -->
 
 ### 📂 Recently updated repositories
 
 <!-- START:PROJECTS -->
+- [**java-oops-practice**](https://github.com/JayeshGujar327/java-oops-practice) · Java · updated 2026-12-27
 - [**full-stack-development-practice**](https://github.com/JayeshGujar327/full-stack-development-practice) · HTML · updated 2026-12-27
 - [**Leetcode\_DSA**](https://github.com/JayeshGujar327/Leetcode_DSA) · Java · updated 2026-12-27
-- [**Java-from-Scratch**](https://github.com/JayeshGujar327/Java-from-Scratch) · Java · updated 2026-12-26
 <!-- END:PROJECTS -->
 
 
