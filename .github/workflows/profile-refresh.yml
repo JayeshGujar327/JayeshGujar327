@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- README.md assets/profile ':!assets/profile/pacman.svg' ':!assets/profile/pacman-refresh.json'
+          git add -A -- README.md assets/profile ':!assets/profile/pacman.svg' ':!assets/profile/pacman-refresh.json' ':!assets/profile/live/pacman-*.svg'
           if git diff --cached --quiet; then
             echo "No profile changes."
             exit 0
@@ -82,7 +82,9 @@ jobs:
 
   publish-arcade:
     name: Publish Pac-Man independently
-    needs: arcade
+    # Generation remains parallel; publication waits for the dashboard commit before editing README.
+    needs: [arcade, refresh]
+    if: ${{ !cancelled() && needs.arcade.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -104,7 +106,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- assets/profile/pacman.svg assets/profile/pacman-refresh.json
+          git add -A -- README.md assets/profile/pacman.svg assets/profile/pacman-refresh.json assets/profile/live
           if git diff --cached --quiet; then
             echo "No animation changes."
             exit 0

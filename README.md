@@ -107,16 +107,16 @@ flowchart LR
 <!-- END:REFRESH_STATUS -->
 
 <p align="center">
-  <img src="assets/profile/dashboard.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
-  <img src="assets/profile/streaks.svg" width="100%" alt="GitHub streaks and daily contribution counts">
-  <img src="assets/profile/activity.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
+  <img src="assets/profile/live/dashboard-20261228T045755Z-15f1706db14ed3ae.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
+  <img src="assets/profile/live/streaks-20261228T045755Z-03df5a8b7cf89fb6.svg" width="100%" alt="GitHub streaks and daily contribution counts">
+  <img src="assets/profile/live/activity-20261228T045755Z-95343fd50fdafb1f.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
 </p>
 
 ## 🎮 Contribution Playground
 
 <p align="center">
-  <img src="assets/profile/contribution-3d.svg" width="100%" alt="3D GitHub contribution calendar">
-  <img src="assets/profile/pacman.svg" width="100%" alt="Contribution Pac-Man animation">
+  <img src="assets/profile/live/contribution-3d-20261228T045755Z-618a4307b1afc2c0.svg" width="100%" alt="3D GitHub contribution calendar">
+  <img src="assets/profile/live/pacman-20261228T045755Z-c143fd3587957f3e.svg" width="100%" alt="Contribution Pac-Man animation">
 </p>
 
 ## ⚡ Live Developer Activity

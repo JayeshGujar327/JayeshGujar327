@@ -3,6 +3,7 @@ import argparse
 import collections
 import datetime as dt
 import html
+import hashlib
 import json
 import math
 import os
@@ -27,6 +28,47 @@ STATUS_PATH = ASSETS / "refresh-status.json"
 ARCADE_STATUS_PATH = ASSETS / "pacman-refresh.json"
 STATUS = {}
 DYNAMIC_CARDS = {"dashboard.svg", "streaks.svg", "activity.svg", "contribution-3d.svg"}
+LIVE_ASSETS = ASSETS / "live"
+DASHBOARD_IMAGES = ("dashboard.svg", "streaks.svg", "activity.svg", "contribution-3d.svg")
+
+def publish_versioned_images(names):
+    """Keep immutable image URLs in the README, so browser/CDN caches cannot reuse earlier cards."""
+    global readme_text
+    LIVE_ASSETS.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        source = ASSETS / name
+        content = source.read_bytes()
+        root = ET.fromstring(content)
+        if root.tag.split("}")[-1] != "svg":
+            raise ValueError(f"Invalid generated image: {name}")
+        stem = source.stem
+        # A Git blob identifier is used only as a content/version key, not for authentication.
+        digest = hashlib.sha1(f"blob {len(content)}\0".encode() + content, usedforsecurity=False).hexdigest()[:16]
+        pattern = re.compile(rf"{re.escape(stem)}-\d{{8}}T\d{{6}}Z-[a-f0-9]{{16}}\.svg")
+        versions = [p for p in LIVE_ASSETS.glob(f"{stem}-*.svg") if pattern.fullmatch(p.name)]
+        matches = sorted((p for p in versions if p.name.endswith(f"-{digest}.svg") and p.read_bytes() == content), reverse=True)
+        if matches:
+            target = matches[0]
+        else:
+            stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            target = LIVE_ASSETS / f"{stem}-{stamp}-{digest}.svg"
+            if target.exists() and target.read_bytes() != content:
+                raise ValueError("Versioned image name collision")
+            target.write_bytes(content)
+        # Match only this generated image's src; preserve alt, width, and surrounding Markdown.
+        src_pattern = rf'(<img\s+src=")assets/profile/(?:{re.escape(name)}|live/{re.escape(stem)}-\d{{8}}T\d{{6}}Z-[a-f0-9]{{16}}\.svg)(")'
+        replacement = f"assets/profile/live/{target.name}"
+        updated, count = re.subn(src_pattern, lambda m: m.group(1) + replacement + m.group(2), readme_text)
+        if count != 1:
+            raise ValueError(f"Expected one README image reference for {name}; found {count}")
+        readme_text = updated
+        # Retain recent URLs for readers with cached README HTML, while bounding the working tree.
+        keep = 8 if name == "pacman.svg" else 32
+        others = sorted((p for p in versions if p != target), reverse=True)
+        for old in others[keep-1:]:
+            old.unlink()
+        print(f"Versioned profile image: {name} -> {target.name}")
+
 
 def now_ist():
     return dt.datetime.now(IST).strftime("%Y-%m-%d %H:%M IST")
@@ -126,6 +168,7 @@ def static_assets():
     save_svg("footer.svg",960,80,"Build, learn, deploy, improve",footer)
     placeholder("dashboard.svg","GitHub developer dashboard","Run Refresh Developer Profile in GitHub Actions to populate real statistics.",210)
     placeholder("activity.svg","30-day activity graph","Awaiting the first successful contribution refresh.")
+    placeholder("streaks.svg","GitHub streaks","Awaiting the first successful contribution refresh.")
     placeholder("contribution-3d.svg","3D contribution calendar","Awaiting the first successful contribution refresh.",200)
     placeholder("pacman.svg","Contribution Pac-Man","The arcade animation will appear after its GitHub Actions job succeeds.",140)
 
@@ -427,6 +470,8 @@ def update_refresh_status():
             stream.write("## Profile refresh\n\n" + body + "\n")
 
 def publish_arcade():
+    global readme_text
+    readme_text = README.read_text(encoding="utf-8")
     ASSETS.mkdir(parents=True, exist_ok=True)
     source = ROOT / ".arcade-output/pacman-contribution-graph-dark.svg"
     root = ET.parse(source).getroot()
@@ -434,6 +479,8 @@ def publish_arcade():
         raise ValueError("Expected SVG image")
     # Keep the animation intact; its own refresh timestamp is independent.
     shutil.copyfile(source, ASSETS / "pacman.svg")
+    publish_versioned_images(("pacman.svg",))
+    README.write_text(readme_text, encoding="utf-8")
     write_json(ARCADE_STATUS_PATH, {"last_success": now_ist(), "state": "Generated"})
     print("Pac-Man: OK")
 
@@ -471,6 +518,7 @@ def main():
     else:
         replace_section("RESUME", "[![Resume](https://img.shields.io/badge/Resume-View%20Portfolio-13B8A6?style=for-the-badge&logo=readthedocs&logoColor=white)](https://thejayeshport1.netlify.app/)")
     update_refresh_status()
+    publish_versioned_images(DASHBOARD_IMAGES)
     README.write_text(readme_text, encoding="utf-8")
     # Persist partial results, but make failures of the core dashboard visible to Actions.
     return 0 if ok_repos and ok_calendar and ok_dashboard else 1
