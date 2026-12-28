@@ -91,31 +91,31 @@ flowchart LR
 ## 📊 GitHub Developer Dashboard
 
 <!-- START:REFRESH_STATUS -->
-**Refresh attempted:** 2026-12-28 10:34 IST · scheduled every 3 hours. Fetched means the source responded successfully; its underlying data may still lag. Unavailable means results may be retained from an earlier run.
+**Full dashboard refresh attempted:** 2026-12-28 10:52 IST · scheduled every 3 hours; activity lists every 15 minutes. Fetched means the source responded successfully; its underlying data may still lag. Unavailable means results may be retained from an earlier run. Metadata fallback means the events feed was unavailable but public repository timestamps were used.
 
 | Source | Latest attempt | Last successful retrieval (IST) |
 | :--- | :--- | :--- |
-| GitHub repository data | Fetched | 2026-12-28 10:34 IST |
-| Recent projects | Fetched | 2026-12-28 10:34 IST |
-| Contribution calendar | Fetched | 2026-12-28 10:34 IST |
-| GitHub dashboard | Fetched | 2026-12-28 10:34 IST |
-| GitHub activity | Fetched | 2026-12-28 10:34 IST |
-| LeetCode public submissions | Fetched | 2026-12-28 10:34 IST |
-| WakaTime | Fetched | 2026-12-28 10:34 IST |
+| GitHub repository data | Fetched | 2026-12-28 10:52 IST |
+| Recent projects | Fetched | 2026-12-28 10:52 IST |
+| Contribution calendar | Fetched | 2026-12-28 10:52 IST |
+| GitHub dashboard | Fetched | 2026-12-28 10:52 IST |
+| GitHub activity | Fetched | 2026-12-28 10:52 IST |
+| LeetCode public submissions | Fetched | 2026-12-28 10:52 IST |
+| WakaTime | Fetched | 2026-12-28 10:52 IST |
 
 [Pac-Man refresh record](assets/profile/pacman-refresh.json) · [Workflow history](https://github.com/JayeshGujar327/JayeshGujar327/actions/workflows/profile-refresh.yml)
 <!-- END:REFRESH_STATUS -->
 
 <p align="center">
-  <img src="assets/profile/live/dashboard-20261228T050408Z-035c51de59820584.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
-  <img src="assets/profile/live/streaks-20261228T050408Z-6dd8c087d96cb712.svg" width="100%" alt="GitHub streaks and daily contribution counts">
-  <img src="assets/profile/live/activity-20261228T050408Z-a1f50c2f5b8025d2.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
+  <img src="assets/profile/live/dashboard-20261228T052253Z-436e51e4a8c9bfa1.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
+  <img src="assets/profile/live/streaks-20261228T052253Z-da0fc69e4ba8208a.svg" width="100%" alt="GitHub streaks and daily contribution counts">
+  <img src="assets/profile/live/activity-20261228T052253Z-b6f63b8774744930.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
 </p>
 
 ## 🎮 Contribution Playground
 
 <p align="center">
-  <img src="assets/profile/live/contribution-3d-20261228T050408Z-def119638cbbea4b.svg" width="100%" alt="3D GitHub contribution calendar">
+  <img src="assets/profile/live/contribution-3d-20261228T052253Z-a341f225c7d2eb3f.svg" width="100%" alt="3D GitHub contribution calendar">
   <img src="assets/profile/live/pacman-20261228T050421Z-62c6a5b3ce7c8255.svg" width="100%" alt="Contribution Pac-Man animation">
 </p>
 
@@ -131,9 +131,9 @@ flowchart LR
 ### 🔥 Latest public GitHub activity
 
 <!-- START:ACTIVITY -->
-- 2026-12-26 · Pushed commits to [**JayeshGujar327/Java-from-Scratch**](https://github.com/JayeshGujar327/Java-from-Scratch)
+- 2026-12-27 · Repository updated [**JayeshGujar327/java-oops-practice**](https://github.com/JayeshGujar327/java-oops-practice)
+- 2026-12-27 · Repository updated [**JayeshGujar327/full-stack-development-practice**](https://github.com/JayeshGujar327/full-stack-development-practice)
 - 2026-12-27 · Pushed commits to [**JayeshGujar327/Leetcode\_DSA**](https://github.com/JayeshGujar327/Leetcode_DSA)
-- 2026-12-23 · Created a ref in [**JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard**](https://github.com/JayeshGujar327/Arrowstack-Task-3-Ecommerce-Dashboard)
 <!-- END:ACTIVITY -->
 
 ### 📂 Recently updated repositories
