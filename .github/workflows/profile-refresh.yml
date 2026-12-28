@@ -6,6 +6,7 @@ on:
     # UTC; 08:47 IST includes the daily Pac-Man refresh.
     - cron: '17 3 * * *'
     - cron: '17 0,6,9,12,15,18,21 * * *'
+    - cron: '7,22,37,52 * * * *'
   push:
     branches: [main]
     paths:
@@ -22,6 +23,7 @@ permissions:
 jobs:
   refresh:
     name: Update developer dashboard
+    if: ${{ github.event_name != 'schedule' || github.event.schedule != '7,22,37,52 * * * *' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -52,6 +54,46 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh profile dashboard"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            if git push origin "HEAD:$DEFAULT_BRANCH"; then exit 0; fi
+            sleep $((attempt * 3))
+          done
+          exit 1
+
+  refresh-activity:
+    name: Refresh live activity lists
+    if: ${{ github.event_name == 'schedule' && github.event.schedule == '7,22,37,52 * * * *' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Refresh README lists only
+        id: lists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+          LEETCODE_USER: Jayesh327
+        run: python3 scripts/refresh_profile.py --activity-only
+      - name: Commit only if live text changed
+        if: ${{ !cancelled() && steps.lists.outcome != 'skipped' }}
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- README.md
+          if git diff --cached --quiet; then
+            echo "No live activity changes."
+            exit 0
+          fi
+          git commit -m "chore: update live profile activity"
           for attempt in 1 2 3; do
             git pull --rebase origin "$DEFAULT_BRANCH"
             if git push origin "HEAD:$DEFAULT_BRANCH"; then exit 0; fi

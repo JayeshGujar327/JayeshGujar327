@@ -220,10 +220,10 @@ def github(endpoint):
 def all_repos():
     result = []
     for page in range(1, 31):
-        rows = github(f"/users/{urllib.parse.quote(USER,safe='')}/repos?type=owner&sort=pushed&direction=desc&per_page=100&page={page}")
+        rows = github(f"/users/{urllib.parse.quote(USER,safe='')}/repos?type=owner&sort=updated&direction=desc&per_page=100&page={page}")
         if not isinstance(rows,list):
             raise ValueError("Unexpected GitHub repository response")
-        result.extend(rows)
+        result.extend(r for r in rows if not r.get('private', False) and r.get('visibility', 'public') == 'public')
         if len(rows)<100:
             return result
     raise ValueError("Repository pagination limit reached")
@@ -379,29 +379,85 @@ def replace_section(name,body):
         raise ValueError(f"Missing README marker: {name}")
     readme_text=re.sub(pattern,lambda _:start+"\n"+body+"\n"+end,readme_text,count=1)
 
-def update_projects(repos):
-    rows=[]
-    for r in repos:
-        if r.get("fork") or r["name"].casefold()==USER.casefold():
-            continue
-        name=md(r["name"])
-        url="https://github.com/"+urllib.parse.quote(r["full_name"],safe="/")
-        rows.append(f"- [**{name}**]({url}) · {md(r.get('language') or 'Other')} · updated {local_date(r['pushed_at'])}")
-        if len(rows)>=3: break
-    replace_section("PROJECTS","\n".join(rows) if rows else "No eligible public repositories yet.")
+def parse_github_time(value):
+    if not value:
+        return None
+    try:
+        t = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return t.astimezone(dt.timezone.utc) if t.tzinfo else None
+    except (TypeError, ValueError, AttributeError):
+        return None
 
-def update_activity():
-    events=github(f"/users/{urllib.parse.quote(USER,safe='')}/events/public?per_page=50")
-    labels={"PushEvent":"Pushed commits to","PullRequestEvent":"Updated pull request in","IssuesEvent":"Worked on an issue in","CreateEvent":"Created a ref in","WatchEvent":"Starred","ForkEvent":"Forked","ReleaseEvent":"Published a release in"}
-    lines=[]
-    for e in events:
-        if e["type"] not in labels: continue
-        repo=e["repo"]["name"]
-        if repo.casefold()==f"{USER}/{USER}".casefold(): continue
-        line=f"- {local_date(e['created_at'])} · {labels[e['type']]} [**{md(repo)}**](https://github.com/{urllib.parse.quote(repo,safe='/')})"
-        if line not in lines: lines.append(line)
-        if len(lines)>=3: break
-    replace_section("ACTIVITY","\n".join(lines) if lines else "No recent matching public events in the GitHub events feed.")
+def recent_public_repos(repos):
+    """Use the latest real creation, metadata update or push date."""
+    eligible = []
+    for repo in repos:
+        if (repo.get("private", False) or repo.get("visibility", "public") != "public"
+                or repo.get("fork") or repo.get("name", "").casefold() == USER.casefold()):
+            continue
+        name = repo.get("full_name")
+        if not name or not name.casefold().startswith(USER.casefold() + "/"):
+            continue
+        created = parse_github_time(repo.get("created_at"))
+        dates = [parse_github_time(repo.get(k)) for k in ("created_at", "updated_at", "pushed_at")]
+        recent = max((t for t in dates if t is not None), default=None)
+        if recent is not None:
+            eligible.append((recent, created, repo))
+    return sorted(eligible, key=lambda item: (item[0], item[2]["full_name"].casefold()), reverse=True)
+
+def update_projects(repos):
+    rows = []
+    for recent, created, repo in recent_public_repos(repos)[:3]:
+        name = md(repo["name"])
+        url = "https://github.com/" + urllib.parse.quote(repo["full_name"], safe="/")
+        rows.append(f"- [**{name}**]({url}) · {md(repo.get('language') or 'Other')} · updated {recent.astimezone(IST).date()}")
+    replace_section("PROJECTS", "\n".join(rows) if rows else "No eligible public repositories yet.")
+
+def update_activity(repos=None):
+    # Merge actual public events with repository metadata, using distinct labels.
+    labels = {"PushEvent":"Pushed commits to", "PullRequestEvent":"Updated pull request in",
+        "IssuesEvent":"Worked on an issue in", "CreateEvent":"Created a ref in",
+        "WatchEvent":"Starred", "ForkEvent":"Forked", "ReleaseEvent":"Published a release in"}
+    candidates = []
+    metadata_fallback = False
+    try:
+        events = github(f"/users/{urllib.parse.quote(USER, safe='')}/events/public?per_page=50")
+        if not isinstance(events, list):
+            raise ValueError("Unexpected public events response")
+        for e in events:
+            kind = e.get("type")
+            name = (e.get("repo") or {}).get("name")
+            timestamp = parse_github_time(e.get("created_at"))
+            if (kind not in labels or not name or not timestamp or e.get("public") is False
+                    or name.casefold() == f"{USER}/{USER}".casefold()):
+                continue
+            label = "Created repository" if kind == "CreateEvent" and (e.get("payload") or {}).get("ref_type") == "repository" else labels[kind]
+            candidates.append((timestamp, 1, name, label))
+    except Exception as exc:
+        if repos is None:
+            raise
+        metadata_fallback = True
+        print(f"::warning::GitHub public events unavailable ({type(exc).__name__}); using verified public repository metadata.")
+    if repos is not None:
+        for updated, created, repo in recent_public_repos(repos):
+            name = repo["full_name"]
+            candidates.append((updated, 0, name, "Repository updated" if updated != created else "Repository created"))
+            if created is not None and updated != created:
+                candidates.append((created, 0, name, "Repository created"))
+    candidates.sort(key=lambda row: (row[0], row[1], row[2].casefold()), reverse=True)
+    rows = []
+    seen = set()
+    for timestamp, priority, name, label in candidates:
+        key = name.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        url = "https://github.com/" + urllib.parse.quote(name, safe="/")
+        rows.append(f"- {timestamp.astimezone(IST).date()} · {label} [**{md(name)}**]({url})")
+        if len(rows) >= 3:
+            break
+    replace_section("ACTIVITY", "\n".join(rows) if rows else "No recent matching public events or repository updates found.")
+    return "Metadata fallback" if metadata_fallback else None
 
 def update_leetcode():
     query="query($username:String!){recentAcSubmissionList(username:$username,limit:3){title titleSlug timestamp}}"
@@ -409,7 +465,7 @@ def update_leetcode():
     if r.get("errors"): raise ValueError("LeetCode query returned errors")
     rows=r["data"]["recentAcSubmissionList"]
     lines=[]
-    for item in rows:
+    for item in sorted(rows, key=lambda row: int(row["timestamp"]), reverse=True):
         date=dt.datetime.fromtimestamp(int(item["timestamp"]),IST).date()
         url="https://leetcode.com/problems/"+urllib.parse.quote(item["titleSlug"],safe="")+"/"
         lines.append(f"- [{md(item['title'])}]({url}) — {date}")
@@ -432,7 +488,9 @@ def update_waka():
 def attempt(label, fn):
     try:
         result = fn()
-        if label != "WakaTime" or WAKA:
+        if label == "GitHub activity" and result == "Metadata fallback":
+            record(label, "Metadata fallback")
+        elif label != "WakaTime" or WAKA:
             record(label, "Fetched")
         print(f"{label}: OK" if label != "WakaTime" or WAKA else "WakaTime: not configured")
         return True, result
@@ -455,9 +513,9 @@ def status_report():
 def update_refresh_status():
     rows = status_report()
     body = (
-        f"**Refresh attempted:** {now_ist()} · scheduled every 3 hours. "
+        f"**Full dashboard refresh attempted:** {now_ist()} · scheduled every 3 hours; activity lists every 15 minutes. "
         "Fetched means the source responded successfully; its underlying data may still lag. "
-        "Unavailable means results may be retained from an earlier run.\n\n"
+        "Unavailable means results may be retained from an earlier run. Metadata fallback means the events feed was unavailable but public repository timestamps were used.\n\n"
         + rows
         + "\n\n[Pac-Man refresh record](assets/profile/pacman-refresh.json) · "
         "[Workflow history](https://github.com/" + USER + "/" + USER + "/actions/workflows/profile-refresh.yml)"
@@ -484,11 +542,32 @@ def publish_arcade():
     write_json(ARCADE_STATUS_PATH, {"last_success": now_ist(), "state": "Generated"})
     print("Pac-Man: OK")
 
+def refresh_activity_only():
+    """Refresh just the four live README sections; never write dashboard assets."""
+    global readme_text, STATUS
+    STATUS = load_status()
+    before = README.read_text(encoding="utf-8")
+    readme_text = before
+    ok_repos, repos = attempt("GitHub repository data", all_repos)
+    if ok_repos:
+        attempt("Recent projects", lambda: update_projects(repos))
+    attempt("GitHub activity", lambda: update_activity(repos if ok_repos else None))
+    attempt("LeetCode public submissions", update_leetcode)
+    attempt("WakaTime", update_waka)
+    if readme_text != before:
+        README.write_text(readme_text, encoding="utf-8")
+    else:
+        print("No activity data changed; README unchanged.")
+    return 0 if ok_repos else 1
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--initialize", action="store_true", help="Create local static art and honest initial states without network calls")
     parser.add_argument("--arcade-only", action="store_true", help="Publish the validated animation independently")
+    parser.add_argument("--activity-only", action="store_true", help="Refresh only live README activity sections")
     args = parser.parse_args()
+    if args.activity_only:
+        return refresh_activity_only()
     if args.arcade_only:
         publish_arcade()
         return 0
@@ -510,7 +589,7 @@ def main():
         record("Recent projects", "Unavailable")
         record("GitHub dashboard", "Unavailable")
     # The other APIs remain independent of GitHub dashboard generation.
-    attempt("GitHub activity", update_activity)
+    attempt("GitHub activity", lambda: update_activity(repos if ok_repos else None))
     attempt("LeetCode public submissions", update_leetcode)
     attempt("WakaTime", update_waka)
     if (ROOT/"assets/resume.pdf").is_file():
