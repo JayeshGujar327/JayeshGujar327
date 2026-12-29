@@ -62,7 +62,7 @@ I'm Jayesh, a Computer Science student passionate about Java full-stack developm
 | Project | What it does | Explore |
 | :--- | :--- | :--- |
 | **🎓 SPPU SmartPrep AI** | PYQ analysis, AI notes, examination preparation and mock tests. React, Spring Boot, MongoDB, Gemini. | [Live](https://smartprepai327.netlify.app/) · [Code](https://github.com/JayeshGujar327/smartprep-ai) |
-| **💉 SmartCare** | Vaccination tracking, medicine reminders, digital cards, QR and centre discovery. | [Live](https://smartcare327.netlify.app/) |
+| **💉 SmartCare** | Vaccination tracking, medicine reminders, digital cards, QR and centre discovery. | [Live](https://smartcare-ykwb.onrender.com/) |
 | **🛡️ WebGuard AI** | Scraper reliability monitoring, data validation, drift detection and healing workflow. | [Live](https://webguardai.netlify.app/) · [Code](https://github.com/JayeshGujar327/webGuardAI) |
 | **🏏 EIGHTEEN** | Interactive cinematic showcase of Virat Kohli's journey. | [Live](https://jayeshgujar327.github.io/EIGHTEEN-the-era-of-kohli/) |
 | **🌐 Developer Portfolio** | My skills, development journey and live projects. | [Live](https://thejayeshport1.netlify.app/) |
