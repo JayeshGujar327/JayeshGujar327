@@ -15,6 +15,13 @@
 
 <br><br>
 
+<p align="center">
+  <img src="https://quotes-github-readme.vercel.app/api?type=horizontal&theme=radical" />
+</p>
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=rect&color=gradient&height=3" width="100%" />
+</p>
 <!-- Original Animated Developer Banner -->
 
 <img src="https://github.com/HarshitWaldia/visual-artifacts/blob/main/GIFs/GitHub-Banner.gif?raw=true" width="100%" alt="Animated pixel-art developer world">
