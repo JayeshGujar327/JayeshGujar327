@@ -98,31 +98,31 @@ flowchart LR
 ## 📊 GitHub Developer Dashboard
 
 <!-- START:REFRESH_STATUS -->
-**Full dashboard refresh attempted:** 2026-12-31 16:15 IST · scheduled every 3 hours; activity lists every 15 minutes. Fetched means the source responded successfully; its underlying data may still lag. Unavailable means results may be retained from an earlier run. Metadata fallback means the events feed was unavailable but public repository timestamps were used.
+**Full dashboard refresh attempted:** 2026-12-31 22:50 IST · scheduled every 3 hours; activity lists every 15 minutes. Fetched means the source responded successfully; its underlying data may still lag. Unavailable means results may be retained from an earlier run. Metadata fallback means the events feed was unavailable but public repository timestamps were used.
 
 | Source | Latest attempt | Last successful retrieval (IST) |
 | :--- | :--- | :--- |
-| GitHub repository data | Fetched | 2026-12-31 16:15 IST |
-| Recent projects | Fetched | 2026-12-31 16:15 IST |
-| Contribution calendar | Fetched | 2026-12-31 16:15 IST |
-| GitHub dashboard | Fetched | 2026-12-31 16:15 IST |
-| GitHub activity | Fetched | 2026-12-31 16:15 IST |
-| LeetCode public submissions | Fetched | 2026-12-31 16:15 IST |
-| WakaTime | Fetched | 2026-12-31 16:15 IST |
+| GitHub repository data | Fetched | 2026-12-31 22:50 IST |
+| Recent projects | Fetched | 2026-12-31 22:50 IST |
+| Contribution calendar | Fetched | 2026-12-31 22:50 IST |
+| GitHub dashboard | Fetched | 2026-12-31 22:50 IST |
+| GitHub activity | Fetched | 2026-12-31 22:50 IST |
+| LeetCode public submissions | Fetched | 2026-12-31 22:50 IST |
+| WakaTime | Fetched | 2026-12-31 22:50 IST |
 
 [Pac-Man refresh record](assets/profile/pacman-refresh.json) · [Workflow history](https://github.com/JayeshGujar327/JayeshGujar327/actions/workflows/profile-refresh.yml)
 <!-- END:REFRESH_STATUS -->
 
 <p align="center">
-  <img src="assets/profile/live/dashboard-20261231T104521Z-49f63efb3ba8f412.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
-  <img src="assets/profile/live/streaks-20261231T104521Z-8ba3f4efc1b7317b.svg" width="100%" alt="GitHub streaks and daily contribution counts">
-  <img src="assets/profile/live/activity-20261231T104521Z-7364e79d11f18f9f.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
+  <img src="assets/profile/live/dashboard-20261231T172045Z-12e22f79263b4ae1.svg" width="100%" alt="GitHub statistics, primary repository languages and contribution milestones">
+  <img src="assets/profile/live/streaks-20261231T172045Z-dff75cfb13025b90.svg" width="100%" alt="GitHub streaks and daily contribution counts">
+  <img src="assets/profile/live/activity-20261231T172045Z-37bc0cf62101791f.svg" width="100%" alt="Daily GitHub contributions during the last 30 days">
 </p>
 
 ## 🎮 Contribution Playground
 
 <p align="center">
-  <img src="assets/profile/live/contribution-3d-20261231T104521Z-acc676a5c2f09ab0.svg" width="100%" alt="3D GitHub contribution calendar">
+  <img src="assets/profile/live/contribution-3d-20261231T172045Z-5c79380874306a48.svg" width="100%" alt="3D GitHub contribution calendar">
   <img src="assets/profile/live/pacman-20261231T104536Z-18ac9b40da5844cd.svg" width="100%" alt="Contribution Pac-Man animation">
 </p>
 
@@ -138,17 +138,17 @@ flowchart LR
 ### 🔥 Latest public GitHub activity
 
 <!-- START:ACTIVITY -->
+- 2026-12-31 · Repository updated [**JayeshGujar327/Jayesh-Portfolio-V2**](https://github.com/JayeshGujar327/Jayesh-Portfolio-V2)
 - 2026-12-31 · Repository updated [**JayeshGujar327/full-stack-development-practice**](https://github.com/JayeshGujar327/full-stack-development-practice)
 - 2026-12-27 · Repository updated [**JayeshGujar327/java-oops-practice**](https://github.com/JayeshGujar327/java-oops-practice)
-- 2026-12-27 · Pushed commits to [**JayeshGujar327/Leetcode\_DSA**](https://github.com/JayeshGujar327/Leetcode_DSA)
 <!-- END:ACTIVITY -->
 
 ### 📂 Recently updated repositories
 
 <!-- START:PROJECTS -->
+- [**Jayesh-Portfolio-V2**](https://github.com/JayeshGujar327/Jayesh-Portfolio-V2) · TypeScript · updated 2026-12-31
 - [**full-stack-development-practice**](https://github.com/JayeshGujar327/full-stack-development-practice) · HTML · updated 2026-12-31
 - [**java-oops-practice**](https://github.com/JayeshGujar327/java-oops-practice) · Java · updated 2026-12-27
-- [**Leetcode\_DSA**](https://github.com/JayeshGujar327/Leetcode_DSA) · Java · updated 2026-12-27
 <!-- END:PROJECTS -->
 
 
